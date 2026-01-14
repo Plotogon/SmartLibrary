@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Media Catalog</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f9;
+        }
+
+        header {
+            background: #333;
+            color: #fff;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: #aaa;
+            margin-left: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        nav button.active {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Filters & Grid */
+        .filters {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button.primary {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button.primary:hover {
+            background: #0056b3;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .cover {
+            height: 250px;
+            background: #eee;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+        }
+
+        .info {
+            padding: 15px;
+        }
+
+        .info h3 {
+            margin: 0 0 5px;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info p {
+            margin: 0 0 5px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eee;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .btn-open {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: #28a745;
+            color: white;
+            padding: 8px 0;
+            text-decoration: none;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+
+        /* Scanner Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .stat-val {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #28a745;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .status-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Universal Media Catalog</h1>
+        <nav>
+            <button onclick="switchTab('catalog')" id="tab-catalog" class="active">Catalog</button>
+            <button onclick="switchTab('scanner')" id="tab-scanner">Scanner</button>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- CATALOG TAB -->
+        <div id="view-catalog" class="section active">
+            <div class="filters">
+                <input type="text" id="searchInput" placeholder="Search title or author...">
+                <select id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="Audiobook">Audiobooks</option>
+                    <option value="Music">Music</option>
+                    <option value="Text">Texts</option>
+                    <option value="Video">Videos</option>
+                </select>
+                <select id="domainFilter">
+                    <option value="">All Domains</option>
+                    <option value="Literature">Literature</option>
+                    <option value="Philosophy">Philosophy</option>
+                    <option value="Psychology">Psychology</option>
+                    <option value="History">History</option>
+                    <option value="Fantastica">Fantastica</option>
+                    <option value="Science">Science</option>
+                    <option value="Business">Business</option>
+                    <option value="Classical">Classical</option>
+                    <option value="Rock">Rock</option>
+                    <option value="Pop">Pop</option>
+                    <option value="Jazz">Jazz</option>
+                    <option value="Children">Children</option>
+                    <option value="Action">Action</option>
+                    <option value="Comedy">Comedy</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Sci-Fi">Sci-Fi (Video)</option>
+                    <option value="Documentary">Documentary</option>
+                    <option value="Classic">Classic (Video)</option>
+                </select>
+                <button class="primary" onclick="applyFilters()">Filter</button>
+            </div>
+            <div class="grid" id="mediaGrid"></div>
+        </div>
+
+        <!-- SCANNER TAB -->
+        <div id="view-scanner" class="section">
+            <div class="dashboard">
+                <div class="panel">
+                    <h2>Import Settings</h2>
+                    <div class="form-group">
+                        <label>Source Directory</label>
+                        <div style="display:flex; gap:5px;">
+                            <input type="text" id="scanPath" placeholder="D:/MyMessyFolder">
+                            <button onclick="pickFolder('scanPath')">Browse...</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Destination Directory</label>
+                        <div style="display:flex; gap:5px;">
+                            <input type="text" id="destPath" value="Media" placeholder="D:/OrganizedLibrary">
+                            <button onclick="pickFolder('destPath')">Browse...</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="dryRun" checked> Dry Run (Check without moving)
+                        </label>
+                    </div>
+                    <button class="primary" onclick="startScan()" style="width:100%">Start Scan</button>
+                    <button onclick="stopScan()"
+                        style="width:100%; margin-top:10px; background:#dc3545; color:white;">Stop Scan</button>
+                </div>
+
+                <div class="panel">
+                    <h2>Live Statistics</h2>
+                    <div class="status-text" id="statusText">Idle</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar"></div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-val" id="statProcessed">0</div>
+                            <div class="stat-label">Processed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="statScannedDirs">0</div>
+                            <div class="stat-label">Dirs Scanned</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="statMoved">0</div>
+                            <div class="stat-label">Moved</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="statDirs">0</div>
+                            <div class="stat-label">New Dirs</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="statErrors" style="color:#d9534f">0</div>
+                            <div class="stat-label">Errors</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:15px; font-size:0.9rem; color:#666">
+                        Audiobooks: <span id="countAudio">0</span> | Music: <span id="countMusic">0</span> | Texts:
+                        <span id="countText">0</span> | Videos: <span id="countVideo">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "/api";
+        let pollInterval = null;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`view-${tab}`).classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        }
+
+        // --- CATALOG LOGIC ---
+        async function fetchMedia(params = {}) {
+            let url = `${API_BASE}/media?`;
+            const p = new URLSearchParams(params);
+            const res = await fetch(url + p.toString());
+            return await res.json();
+        }
+        async function searchMedia(q) {
+            const res = await fetch(`${API_BASE}/search?q=${encodeURIComponent(q)}`);
+            return await res.json();
+        }
+        function renderCards(items) {
+            const grid = document.getElementById('mediaGrid');
+            grid.innerHTML = "";
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                const coverStyle = item.cover_url ? `background-image: url('${item.cover_url}')` : '';
+                const coverContent = item.cover_url ? '' : '<span>No Cover</span>';
+                div.innerHTML = `
+                <div class="cover" style="${coverStyle}">${coverContent}</div>
+                <div class="info">
+                    <span class="tag">${item.type}</span>
+                    <h3>${item.title}</h3>
+                    <p>${item.author_artist}</p>
+                    <p>${item.domain} / ${item.subgenre}</p>
+                    <a href="${API_BASE}/file/${item.id}" target="_blank" class="btn-open">Open</a>
+                </div>`;
+                grid.appendChild(div);
+            });
+        }
+        async function applyFilters() {
+            const q = document.getElementById('searchInput').value;
+            const type = document.getElementById('typeFilter').value;
+            const domain = document.getElementById('domainFilter').value;
+            if (q) renderCards(await searchMedia(q));
+            else {
+                const params = {};
+                if (type) params.type = type;
+                if (domain) params.domain = domain;
+                renderCards(await fetchMedia(params));
+            }
+        }
+        // Initial Load
+        applyFilters();
+
+        // --- SCANNER LOGIC ---
+        async function startScan() {
+            const scanPath = document.getElementById('scanPath').value;
+            const destPath = document.getElementById('destPath').value;
+            const dryRun = document.getElementById('dryRun').checked;
+
+            if (!scanPath) return alert("Please enter source path");
+
+            const res = await fetch(`${API_BASE}/scan/start`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scan_path: scanPath, dest_path: destPath, dry_run: dryRun })
+            });
+            const data = await res.json();
+
+            if (data.status === 'started') {
+                document.getElementById('statusText').innerText = "Starting...";
+                pollInterval = setInterval(updateStats, 1000);
+            } else {
+                alert(data.message);
+            }
+        }
+
+        async function stopScan() {
+            await fetch(`${API_BASE}/scan/stop`, { method: 'POST' });
+            document.getElementById('statusText').innerText = "Stopping...";
+        }
+
+        async function pickFolder(inputId) {
+            const res = await fetch(`${API_BASE}/system/pick-folder`, { method: 'POST' });
+            const data = await res.json();
+            if (data.path) {
+                document.getElementById(inputId).value = data.path;
+            }
+        }
+
+        async function updateStats() {
+            const res = await fetch(`${API_BASE}/scan/status`);
+            const stats = await res.json();
+
+            document.getElementById('statusText').innerText = stats.current_action;
+            document.getElementById('statProcessed').innerText = stats.processed;
+            document.getElementById('statScannedDirs').innerText = stats.dirs_scanned;
+            document.getElementById('statMoved').innerText = stats.moved;
+            document.getElementById('statErrors').innerText = stats.errors;
+            document.getElementById('statDirs').innerText = stats.dirs_created;
+
+            document.getElementById('countAudio').innerText = stats.by_type.Audiobook || 0;
+            document.getElementById('countMusic').innerText = stats.by_type.Music || 0;
+            document.getElementById('countText').innerText = stats.by_type.Text || 0;
+            document.getElementById('countVideo').innerText = stats.by_type.Video || 0;
+
+            if (stats.total > 0) {
+                const pct = (stats.processed / stats.total) * 100;
+                document.getElementById('progressBar').style.width = pct + "%";
+            }
+
+            if (!stats.is_running && stats.current_action !== "Idle") {
+                clearInterval(pollInterval);
+                document.getElementById('statusText').innerText = "Done";
+                document.getElementById('progressBar').style.width = "100%";
+            }
+        }
+    </script>
+
+</body>
+
+</html>

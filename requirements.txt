@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+mutagen
+pypdf2
+ebooklib
+python-docx
+requests
+rapidfuzz
+sentence-transformers
+jinja2
+python-multipart
+aiofiles
+pytest
+pytest-playwright
